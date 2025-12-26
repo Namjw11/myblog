@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - 我的博客{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9">
+    <a class="text-decoration-none text-muted" href="{% url 'blog:post_list' %}">← 返回列表</a>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mt-3">
+      {% if post.cover %}
+        <img class="post-cover" src="{{ post.cover.url }}" alt="cover">
+      {% endif %}
+      <div class="card-body p-4 p-md-5">
+        <h1 class="fw-bold mb-2">{{ post.title }}</h1>
+
+        <div class="text-muted small mb-3 d-flex flex-wrap gap-2">
+          <span>{{ post.created_at|date:"Y-m-d H:i" }}</span>
+          <span>· {{ post.author.username }}</span>
+          {% if post.category %}
+            <span>· <a class="text-muted" href="{% url 'blog:category' post.category_id %}">{{ post.category.name }}</a></span>
+          {% endif %}
+          <span>· 👀 {{ post.view_count }}</span>
+        </div>
+
+        {% if post.tags.all %}
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          {% for t in post.tags.all %}
+            <a class="badge text-bg-light border text-decoration-none" href="{% url 'blog:tag' t.id %}">#{{ t.name }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="content">{{ post.content }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

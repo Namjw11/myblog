@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}文章 - 我的博客{% endblock %}
+
+<h1 class="fw-bold mb-2">
+  {% if current_category %}分类：{{ current_category.name }}{% else %}文章{% endif %}
+</h1>
+
+{% block body %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="p-4 p-md-5 bg-white border rounded-4">
+      <h1 class="fw-bold mb-2">文章</h1>
+      <p class="text-muted mb-0">分类 / 标签 / 搜索都支持。点进详情页还有浏览量统计。</p>
+    </div>
+  </div>
+
+  {% for post in posts %}
+  <div class="col-12">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      {% if post.cover %}
+        <img class="post-cover" src="{{ post.cover.url }}" alt="cover">
+      {% endif %}
+      <div class="card-body p-4">
+        <h2 class="h4 fw-bold mb-2">
+          <a class="text-decoration-none" href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+        </h2>
+
+        <div class="text-muted small mb-3 d-flex flex-wrap gap-2">
+          <span>{{ post.created_at|date:"Y-m-d H:i" }}</span>
+          <span>· {{ post.author.username }}</span>
+          {% if post.category %}
+            <span>· <a class="text-muted" href="{% url 'blog:category' post.category_id %}">{{ post.category.name }}</a></span>
+          {% endif %}
+          <span>· 👀 {{ post.view_count }}</span>
+        </div>
+
+        <p class="mb-3">{{ post.excerpt|default:post.content|truncatechars:180 }}</p>
+
+        {% if post.tags.all %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for t in post.tags.all %}
+            <a class="badge text-bg-light border text-decoration-none" href="{% url 'blog:tag' t.id %}">#{{ t.name }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="p-4 bg-white border rounded-4">
+      <h2 class="h5 fw-bold">暂无文章</h2>
+      <p class="text-muted mb-0">去后台发一篇，并把 status 设为 <b>published</b>。</p>
+    </div>
+  </div>
+  {% endfor %}
+
+  {% if is_paginated %}
+  <div class="col-12">
+    <nav class="d-flex justify-content-center">
+      <ul class="pagination">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">上一页</span></li>
+        {% endif %}
+
+        <li class="page-item disabled">
+          <span class="page-link">第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</span>
+        </li>
+
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">下一页</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

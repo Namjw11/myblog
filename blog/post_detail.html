@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - 我的博客{% endblock %}
+
+{% block content %}
+  <article>
+    <h1>{{ post.title }}</h1>
+    <div style="color:#666;font-size:14px;">
+      {{ post.created_at|date:"Y-m-d H:i" }} · {{ post.author.username }}
+      {% if post.category %} · 分类：{{ post.category.name }}{% endif %}
+      · 浏览：{{ post.view_count }}
+    </div>
+
+    {% if post.cover %}
+      <img src="{{ post.cover.url }}" alt="cover" style="max-width:100%;margin:12px 0;border-radius:8px;">
+    {% endif %}
+
+    <div style="line-height:1.8;margin-top:12px;white-space:pre-wrap;">
+      {{ post.content }}
+    </div>
+
+    {% if post.tags.all %}
+      <p style="margin-top:16px;">
+        标签：
+        {% for t in post.tags.all %}
+          <a href="{% url 'blog:tag' t.id %}">#{{ t.name }}</a>
+        {% endfor %}
+      </p>
+    {% endif %}
+  </article>
+{% endblock %}
